@@ -22,6 +22,8 @@ The name comes from *cross* (review by a different model) and *gate* (each stage
 - The Codex CLI, signed in
 - macOS for the `probe` sandbox (`sandbox-exec`). On other systems `probe` refuses to run until you set `probe.sandbox` to `false`. It then runs unconfined and records `sandbox: none`, so the Master reads the reproduction patch first.
 
+`install.sh` checks these first. It stops if git or Python 3.9+ is missing, and warns if `claude`, `codex` or `sandbox-exec` is missing.
+
 ## Install
 
 Clone this repository, then install the kit into a project:

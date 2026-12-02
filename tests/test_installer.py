@@ -86,3 +86,34 @@ def test_installer_refresh_and_preserve():
             assert (repo / ".gitignore").read_text() == expected_ignore
             for name in ("AGENTS.md", "CLAUDE.md"):
                 assert (repo / name).read_text() == expected
+
+
+def test_installer_preflight():
+    """설치에 쓰는 도구가 없으면 멈추고, 실행 때 쓰는 도구가 없으면 알리기만 한다."""
+    import os, shutil, sys
+    with tempfile.TemporaryDirectory() as d:
+        tools, repo = Path(d) / "bin", Path(d) / "repo"
+        tools.mkdir()
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        (tools / "python3").symlink_to(sys.executable)
+        (tools / "git").symlink_to(shutil.which("git"))
+        path = f"{tools}:/usr/bin:/bin:/usr/sbin:/sbin"
+
+        def run():
+            return subprocess.run(["sh", str(KIT / "install.sh"), "--dev", str(repo)], capture_output=True, text=True,
+                                  env={**os.environ, "PATH": path})
+
+        result = run()
+        assert result.returncode == 0, result.stdout + result.stderr
+        for tool in ("claude", "codex", "sandbox-exec"):
+            warned = f"주의: {tool}(" in result.stdout
+            assert warned == (shutil.which(tool, path=path) is None), (tool, result.stdout)
+        for tool in ("claude", "codex"):
+            (tools / tool).write_text("#!/bin/sh\n")
+            (tools / tool).chmod(0o755)
+        assert "주의: claude(" not in run().stdout and "주의: codex(" not in run().stdout
+        (tools / "python3").unlink()
+        (tools / "python3").write_text("#!/bin/sh\nexit 1\n")
+        (tools / "python3").chmod(0o755)
+        result = run()
+        assert result.returncode != 0 and "python3 3.9 이상" in result.stderr, result.stdout + result.stderr
