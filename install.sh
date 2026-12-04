@@ -13,13 +13,6 @@ REF=""
 DEV=0
 WS=0
 DOWN=0
-if [ "${1:-}" = "--global" ]; then
-  G="$HOME/.claude/skills/crossgate-setup"
-  mkdir -p "$G"
-  sed "s|{{KIT}}|$KIT|g" "$KIT/claude/global/crossgate-setup/SKILL.md" > "$G/SKILL.md"
-  echo "전역 스킬 설치: $G/SKILL.md (/crossgate-setup, 원본 $KIT)"
-  exit 0
-fi
 # 사전 점검: 설치에 쓰는 것(git, python3 3.9 이상)은 없으면 멈추고, 실행 때 쓰는 것은 알리기만 한다
 # (CI나 다른 컴퓨터에서 쓸 킷을 여기서 설치할 수도 있다).
 stop() { echo "설치 중단: $1 ($2)" >&2; exit 1; }
@@ -28,6 +21,14 @@ python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1 || 
 command -v claude >/dev/null 2>&1 || echo "주의: claude(Claude Code)가 없습니다. Master와 검수에 필요합니다 (https://claude.com/claude-code)"
 command -v codex >/dev/null 2>&1 || echo "주의: codex(Codex CLI)가 없습니다. 개발·QA에 필요하고 설치 뒤 로그인해야 합니다 (https://github.com/openai/codex)"
 command -v sandbox-exec >/dev/null 2>&1 || echo "주의: sandbox-exec(macOS)가 없어 probe가 거부됩니다. 쓰려면 config.json의 probe.sandbox를 false로 둡니다(샌드박스 없이 돈다)."
+if [ "${1:-}" = "--global" ]; then
+  G="$HOME/.claude/skills/crossgate-setup"
+  mkdir -p "$G"
+  sed "s|{{KIT}}|$KIT|g" "$KIT/claude/global/crossgate-setup/SKILL.md" > "$G/SKILL.md"
+  echo "전역 스킬 설치: $G/SKILL.md (/crossgate-setup, 원본 $KIT)"
+  echo "다음: 프로젝트 폴더에서 Claude Code를 열고 /crossgate-setup 을 입력하세요."
+  exit 0
+fi
 while [ $# -gt 1 ]; do
   case "$1" in
     --ref) REF=$2; shift 2 ;;

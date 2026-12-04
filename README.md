@@ -26,14 +26,18 @@ The name comes from *cross* (review by a different model) and *gate* (each stage
 
 ## Install
 
-Clone this repository, then install the kit into a project:
+Run this once per computer. It clones Crossgate into `~/.crossgate` and installs the `/crossgate-setup` skill for Claude Code:
 
 ```bash
-git clone https://github.com/kangkodo/crossgate.git
+git clone https://github.com/kangkodo/crossgate.git ~/.crossgate && sh ~/.crossgate/install.sh --global
 ```
 
+Then open Claude Code in your project and type `/crossgate-setup`. Claude reads the project, installs the kit, fills in `.crossgate/config.json` (test command, forbidden paths, QA, deploy), and asks you about anything it had to assume. It also sets up the CI check and opens a pull request for the install.
+
+To install without Claude, run the installer on the project yourself:
+
 ```bash
-sh crossgate/install.sh /path/to/your/project
+sh ~/.crossgate/install.sh /path/to/your/project
 ```
 
 The installer copies the latest tagged version. Pass `--ref <tag>` to pin one, or `--dev` to install the working tree as it is.
@@ -49,25 +53,17 @@ It creates:
 
 It also adds one paragraph to `AGENTS.md` and `CLAUDE.md`, and a few lines to `.gitignore`.
 
-After installing, edit `gate`, `forbidden` and `deploy` in `.crossgate/config.json` to match your project. The default gate is `npm test`. To turn on the CI check, copy `templates/crossgate.yml` into your workflows.
+If you installed without `/crossgate-setup`, edit `gate`, `forbidden` and `deploy` in `.crossgate/config.json` to match your project. The default gate is `npm test`. To turn on the CI check, copy `templates/crossgate.yml` into your workflows.
 
 ### Workspaces
 
 If you have several repositories under a root folder that is not itself a git repository, install in workspace mode:
 
 ```bash
-sh crossgate/install.sh --workspace /path/to/workspace
+sh ~/.crossgate/install.sh --workspace /path/to/workspace
 ```
 
 This installs the engine and the `/crossgate` skill and leaves your workspace rules, `.gitignore` and CI alone. List each repository's `gate` and `protected` paths under `repos` in `config.json`, and pass `--repo` to `codex`, `gate`, `verdict` and `probe`. A repository can also carry its own `probe` settings and `setup` command under `repos.<name>`. A key set there replaces the global one. See section 17 of [CROSSGATE.md](CROSSGATE.md). Your workspace rules win where they say something. The skill covers what they leave open. See section 11 of [CROSSGATE.md](CROSSGATE.md).
-
-### Global setup skill
-
-```bash
-sh crossgate/install.sh --global
-```
-
-After this, `/crossgate-setup` installs or upgrades Crossgate from any folder.
 
 ## Usage
 
